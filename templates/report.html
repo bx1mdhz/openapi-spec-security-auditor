@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Audit #{{ audit.id }} — OpenAPI Spec Security Auditor</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<p><a href="{{ url_for('index') }}">← Back</a></p>
+<h1>{{ audit.name }}</h1>
+<p class="score">Score: {{ audit.score }}/100 — Grade {{ audit.grade }}</p>
+<p><a href="{{ url_for('show_markdown', audit_id=audit.id) }}">Download Markdown report</a></p>
+<h2>Summary</h2>
+<table>
+<tr><th>OpenAPI version</th><td>{{ audit.config.openapi_version or '—' }}</td></tr>
+<tr><th>API title / version</th><td>{{ audit.config.title or '—' }} / {{ audit.config.api_version or '—' }}</td></tr>
+<tr><th>Paths / operations</th><td>{{ audit.config.path_count }} / {{ audit.config.operation_count }} ({{ audit.config.secured_count }} secured, {{ audit.config.unsecured_count }} unsecured)</td></tr>
+<tr><th>Servers</th><td>{{ audit.config.servers|join(', ') or '—' }}</td></tr>
+<tr><th>Global security</th><td>{{ audit.config.global_security|join(', ') or '—' }}</td></tr>
+</table>
+<h2>Security schemes</h2>
+{% if audit.config.security_schemes %}<table><tr><th>Scheme</th><th>Type</th><th>Detail</th></tr>
+{% for s in audit.config.security_schemes %}<tr><td><code>{{ s.name }}</code></td><td>{{ s.type }}</td><td>{{ s.detail }}</td></tr>{% endfor %}</table>
+{% else %}<p>No security schemes defined.</p>{% endif %}
+<h2>Operations</h2>
+{% if audit.config.operations %}<table><tr><th>Method</th><th>Path</th><th>operationId</th><th>Secured</th><th>Responses</th></tr>
+{% for o in audit.config.operations %}<tr><td>{{ o.method }}</td><td><code>{{ o.path }}</code></td><td>{{ o.operation_id }}</td><td>{{ o.secured }}</td><td>{{ o.responses }}</td></tr>{% endfor %}</table>
+{% else %}<p>No operations defined.</p>{% endif %}
+<h2>Findings ({{ audit.findings|length }})</h2>
+{% if audit.findings %}<table><tr><th>Severity</th><th>Finding</th><th>Why it matters</th><th>Evidence</th><th>Fix</th></tr>
+{% for f in audit.findings %}<tr><td class="sev-{{ f.severity }}">{{ f.severity }}</td><td>{{ f.title }}</td><td>{{ f.detail }}</td><td><code>{{ f.evidence }}</code></td><td>{{ f.fix }}</td></tr>{% endfor %}</table>
+{% else %}<p class="ok">No findings. This spec looks good.</p>{% endif %}
+<footer><img class="signature" src="{{ url_for('static', filename='signature.svg') }}" alt="KADIM Mohamed signature"><div>BY: KADIM Mohamed</div></footer>
+</body></html>
